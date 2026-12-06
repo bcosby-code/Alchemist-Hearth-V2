@@ -1,0 +1,765 @@
+export type IngredientId =
+  | 'griffin_wing'
+  | 'kraken_cutlet'
+  | 'moonmilk_cheese'
+  | 'glowcap_egg'
+  | 'drake_drumstick'
+  | 'phoenix_spice'
+  | 'celestial_dew';
+
+export type SpellId = 'ignite' | 'stir' | 'enchant';
+
+export type HeatLevel = 'warm' | 'simmer' | 'dragonfire';
+
+export interface IngredientDef {
+  id: IngredientId;
+  name: string;
+  shortName: string;
+  aspect: string;
+  colorHex: string;
+  glowHex: string;
+  rarity: 'base' | 'rare';
+  flavorNote: string;
+  unlockHint?: string;
+  cooktopSlot: number;
+  imageSrc?: string;
+}
+
+export interface RecipeDef {
+  id: string;
+  name: string;
+  required: IngredientId[];
+  preferredSpell?: SpellId;
+  baseCrowns: number;
+  dishColor: string;
+  accentColor: string;
+  vessel: 'chalice' | 'platter' | 'bowl' | 'tart';
+  description: string;
+  rare?: boolean;
+}
+
+export interface CraftedDish {
+  id: string;
+  recipeId: string;
+  name: string;
+  ingredients: IngredientId[];
+  spellsUsed: SpellId[];
+  heatLevel: HeatLevel;
+  potency: number;
+  crowns: number;
+  dishColor: string;
+  accentColor: string;
+  vessel: 'chalice' | 'platter' | 'bowl' | 'tart';
+  description: string;
+  isRare: boolean;
+}
+
+export interface OrderDef {
+  id: string;
+  patronName: string;
+  patronTitle: string;
+  desiredRecipeId: string;
+  bonusCrowns: number;
+}
+
+export interface CookingStateSnapshot {
+  selectedIngredients: IngredientId[];
+  unlockedRare: IngredientId[];
+  activeSpells: SpellId[];
+  heatLevel: HeatLevel;
+  stirStacks: number;
+  potency: number;
+  readyDish: CraftedDish | null;
+  crowns: number;
+  dishesBrewed: number;
+  dishesServed: number;
+  discoveredRecipes: string[];
+  currentOrder: OrderDef;
+  lastEventMessage: string;
+  recentlyUnlocked: IngredientId[];
+}
+
+export const BASE_INGREDIENTS: readonly IngredientDef[] = [
+  {
+    id: 'griffin_wing',
+    name: 'Gloomberry Griffin Wing',
+    shortName: 'Griffin Wing',
+    aspect: 'Gloomberry',
+    colorHex: '#9333ea',
+    glowHex: '#f59e0b',
+    rarity: 'base',
+    flavorNote: 'Crisp roasted griffin wing lacquered in tart violet gloomberry glaze and rosemary.',
+    cooktopSlot: 0,
+    imageSrc: '/assets/aistudio/gloomberry-glazed-griffin-wing-transparent_0c03f2a7.png',
+  },
+  {
+    id: 'kraken_cutlet',
+    name: 'Kraken Tentacle Cutlet',
+    shortName: 'Kraken Cutlet',
+    aspect: 'Abyssal',
+    colorHex: '#2563eb',
+    glowHex: '#38e8ff',
+    rarity: 'base',
+    flavorNote: 'Coiled deep-void tentacle cutlet glistening with sapphire ink reduction.',
+    cooktopSlot: 1,
+    imageSrc: '/assets/aistudio/kraken-tentacle-cutlet-transparent_dbfeaddc.png',
+  },
+  {
+    id: 'moonmilk_cheese',
+    name: 'Moonmilk Cheese Wheel',
+    shortName: 'Moonmilk',
+    aspect: 'Lunar',
+    colorHex: '#cbd5e1',
+    glowHex: '#a5f3fc',
+    rarity: 'base',
+    flavorNote: 'Iridescent crescent-stamped cheese wheel aged under orbiting pastel moons.',
+    cooktopSlot: 2,
+    imageSrc: '/assets/aistudio/moonmilk-cheese-wheel-transparent_9874d1d5.png',
+  },
+  {
+    id: 'glowcap_egg',
+    name: 'Glowcap Egg',
+    shortName: 'Glowcap Egg',
+    aspect: 'Bioluminescent',
+    colorHex: '#14b8a6',
+    glowHex: '#fde047',
+    rarity: 'base',
+    flavorNote: 'Speckled cosmic shell cradling a luminous sun-gold yolk with cyan sheen.',
+    cooktopSlot: 3,
+    imageSrc: '/assets/aistudio/glowcap-egg-transparent_bc330eb8.png',
+  },
+  {
+    id: 'drake_drumstick',
+    name: 'Ember-Scale Drumstick',
+    shortName: 'Drake Leg',
+    aspect: 'Ember',
+    colorHex: '#ea580c',
+    glowHex: '#fbbf24',
+    rarity: 'base',
+    flavorNote: 'Crackling magma-scaled drake drumstick radiating hearth-forged spice.',
+    cooktopSlot: 4,
+    imageSrc: '/assets/aistudio/ember-scale-drake-drumstick-transparent__1__82afe42b.png',
+  },
+] as const;
+
+export const RARE_INGREDIENTS: readonly IngredientDef[] = [
+  {
+    id: 'phoenix_spice',
+    name: 'Phoenix Feather Spice',
+    shortName: 'Phoenix',
+    aspect: 'Solar',
+    colorHex: '#ff6b35',
+    glowHex: '#ffe66d',
+    rarity: 'rare',
+    flavorNote: 'Golden-scarlet stardust that ignites dishes with radiant solar warmth.',
+    unlockHint: 'Brew 2 magical dishes OR cast Ignis Hearth while brewing with Ember-Scale Drumstick.',
+    cooktopSlot: 5,
+  },
+  {
+    id: 'celestial_dew',
+    name: 'Celestial Dewdrop',
+    shortName: 'Dewdrop',
+    aspect: 'Aether',
+    colorHex: '#38e8ff',
+    glowHex: '#e0aaff',
+    rarity: 'rare',
+    flavorNote: 'Crystalline teardrop condensed from floating sky-island clouds.',
+    unlockHint: 'Call "Hands!" to serve 1 dish with Palmo OR earn 180 Gold Crowns.',
+    cooktopSlot: 6,
+  },
+] as const;
+
+export const ALL_INGREDIENTS: readonly IngredientDef[] = [
+  ...BASE_INGREDIENTS,
+  ...RARE_INGREDIENTS,
+];
+
+export const RECIPES: readonly RecipeDef[] = [
+  {
+    id: 'astral_fondue',
+    name: 'Moonmilk Griffin Fondue',
+    required: ['griffin_wing', 'moonmilk_cheese'],
+    preferredSpell: 'stir',
+    baseCrowns: 95,
+    dishColor: '#7c3aed',
+    accentColor: '#38e8ff',
+    vessel: 'bowl',
+    description: 'Velvety lunar cheese fondue crowned with gloomberry-glazed griffin wing.',
+  },
+  {
+    id: 'drake_roast',
+    name: 'Ember-Scale Kraken Roast',
+    required: ['kraken_cutlet', 'drake_drumstick'],
+    preferredSpell: 'ignite',
+    baseCrowns: 110,
+    dishColor: '#e84a5f',
+    accentColor: '#f7c948',
+    vessel: 'platter',
+    description: 'Char-seared drake drumstick paired with glossy sapphire kraken cutlet.',
+  },
+  {
+    id: 'glowcap_elixir',
+    name: 'Glowcap Moonmilk Custard',
+    required: ['moonmilk_cheese', 'glowcap_egg'],
+    preferredSpell: 'enchant',
+    baseCrowns: 90,
+    dishColor: '#2ec4b6',
+    accentColor: '#fde047',
+    vessel: 'chalice',
+    description: 'Radiant bioluminescent yolk custard whipped with creamy moonmilk.',
+  },
+  {
+    id: 'gloomberry_tart',
+    name: 'Gloomberry Drake Galette',
+    required: ['griffin_wing', 'drake_drumstick'],
+    preferredSpell: 'ignite',
+    baseCrowns: 105,
+    dishColor: '#d62828',
+    accentColor: '#f7c948',
+    vessel: 'tart',
+    description: 'Sweet-heat sky-island galette layered with ember scale and violet berry glaze.',
+  },
+  {
+    id: 'abyssal_medley',
+    name: 'Abyssal Glowcap Ragout',
+    required: ['kraken_cutlet', 'glowcap_egg'],
+    preferredSpell: 'stir',
+    baseCrowns: 100,
+    dishColor: '#3b82f6',
+    accentColor: '#4dd9a5',
+    vessel: 'bowl',
+    description: 'Glowing deep-nebula stew swirling with tender tentacle and golden yolk.',
+  },
+  {
+    id: 'cosmic_banquet',
+    name: 'Sky-Island Grand Banquet',
+    required: ['griffin_wing', 'moonmilk_cheese', 'drake_drumstick'],
+    preferredSpell: 'enchant',
+    baseCrowns: 150,
+    dishColor: '#9b2226',
+    accentColor: '#f7c948',
+    vessel: 'platter',
+    description: 'A tri-elemental explorer feast radiating lunar cream, berry, and ember heat.',
+  },
+  {
+    id: 'phoenix_feast',
+    name: 'Phoenix Drake Crown Feast',
+    required: ['phoenix_spice', 'drake_drumstick'],
+    preferredSpell: 'ignite',
+    baseCrowns: 210,
+    dishColor: '#ff5400',
+    accentColor: '#ffdd00',
+    vessel: 'platter',
+    description: 'Mythic solar-spiced drake platter blazing with golden ember plumes.',
+    rare: true,
+  },
+  {
+    id: 'celestial_ambrosia',
+    name: 'Celestial Glowcap Ambrosia',
+    required: ['celestial_dew', 'glowcap_egg'],
+    preferredSpell: 'enchant',
+    baseCrowns: 225,
+    dishColor: '#38e8ff',
+    accentColor: '#f72585',
+    vessel: 'chalice',
+    description: 'Zero-gravity nebula nectar infused with bioluminescent glowcap yolk.',
+    rare: true,
+  },
+];
+
+export const TAVERN_ORDERS: readonly OrderDef[] = [
+  {
+    id: 'ord-1',
+    patronName: 'Lady Isolde',
+    patronTitle: 'Knight-Captain',
+    desiredRecipeId: 'astral_fondue',
+    bonusCrowns: 45,
+  },
+  {
+    id: 'ord-2',
+    patronName: 'Sir Aldric',
+    patronTitle: 'Guild Champion',
+    desiredRecipeId: 'drake_roast',
+    bonusCrowns: 50,
+  },
+  {
+    id: 'ord-3',
+    patronName: 'Sage Orin',
+    patronTitle: 'Arcane Herbalist',
+    desiredRecipeId: 'glowcap_elixir',
+    bonusCrowns: 45,
+  },
+  {
+    id: 'ord-4',
+    patronName: 'Bard Lyra',
+    patronTitle: 'Starlight Minstrel',
+    desiredRecipeId: 'gloomberry_tart',
+    bonusCrowns: 50,
+  },
+  {
+    id: 'ord-5',
+    patronName: 'Lady Isolde',
+    patronTitle: 'Knight-Captain',
+    desiredRecipeId: 'abyssal_medley',
+    bonusCrowns: 45,
+  },
+  {
+    id: 'ord-6',
+    patronName: 'Sir Aldric',
+    patronTitle: 'Guild Champion',
+    desiredRecipeId: 'cosmic_banquet',
+    bonusCrowns: 80,
+  },
+];
+
+export const MAX_CAULDRON_INGREDIENTS = 3;
+export const MIN_CAULDRON_INGREDIENTS = 2;
+export const MIN_PITCH_RAD = -1.15;
+export const MAX_PITCH_RAD = 1.15;
+
+export function clampPitchAngle(radians: number): number {
+  return Math.max(MIN_PITCH_RAD, Math.min(MAX_PITCH_RAD, radians));
+}
+
+export function getIngredientById(id: IngredientId): IngredientDef {
+  const found = ALL_INGREDIENTS.find((item) => item.id === id);
+  if (!found) {
+    throw new Error(`Unknown ingredient: ${id}`);
+  }
+  return found;
+}
+
+export function getRecipeById(id: string): RecipeDef | undefined {
+  return RECIPES.find((recipe) => recipe.id === id);
+}
+
+export const INGREDIENT_COOKTOP_HINTS: Record<IngredientId, string> = {
+  griffin_wing: 'Wing',
+  kraken_cutlet: 'Tentacle',
+  moonmilk_cheese: 'Cheese',
+  glowcap_egg: 'Egg',
+  drake_drumstick: 'Drumstick',
+  phoenix_spice: 'Solar Jar',
+  celestial_dew: 'Aether Vial',
+};
+
+export type VRGestureId = 'pinch';
+
+export type PinchStationId =
+  | 'ignite'
+  | 'stir'
+  | 'enchant'
+  | 'brew'
+  | 'clear'
+  | 'call-waiter';
+
+export interface VRGestureSchematicItem {
+  id: 'pinch-ingredient' | PinchStationId;
+  pose: string;
+  action: string;
+  detail: string;
+  icon: 'pinch' | 'ignite' | 'stir' | 'enchant' | 'brew' | 'clear' | 'bell';
+}
+
+/**
+ * Pinch-only bare-hand VR control schematic (no fragile finger poses, no controllers needed).
+ * Every action uses the rock-solid native VR Pinch gesture on glowing 3D cooktop runes,
+ * ingredients, cauldron, or service bell — plus saying "Hands" aloud.
+ */
+export const VR_GESTURE_SCHEMATIC: readonly VRGestureSchematicItem[] = [
+  {
+    id: 'pinch-ingredient',
+    pose: 'DRAG / PINCH',
+    action: 'Feed Monster',
+    detail: 'Drag & drop any ingredient into the Purple Cauldron Monster (or tap to toggle)',
+    icon: 'pinch',
+  },
+  {
+    id: 'ignite',
+    pose: 'PINCH IGNIS',
+    action: 'Fire Spell',
+    detail: 'Pinch the orange Flame Rune left of the cauldron to stoke fire',
+    icon: 'ignite',
+  },
+  {
+    id: 'stir',
+    pose: 'PINCH SWIRL',
+    action: 'Swirl Spell',
+    detail: 'Pinch the cyan Vortex Rune behind the cauldron to stir (3x)',
+    icon: 'stir',
+  },
+  {
+    id: 'enchant',
+    pose: 'PINCH GLAZE',
+    action: 'Rune Glaze',
+    detail: 'Pinch the golden Star Rune right of the cauldron (+30% value)',
+    icon: 'enchant',
+  },
+  {
+    id: 'brew',
+    pose: 'PINCH POT',
+    action: 'Brew Dish',
+    detail: 'Pinch the Purple Cauldron Monster when 2–3 ingredients are inside',
+    icon: 'brew',
+  },
+  {
+    id: 'clear',
+    pose: 'PINCH CLEAR',
+    action: 'Empty Pot',
+    detail: 'Pinch the coral Clear Rune on the back-left cooktop to reset',
+    icon: 'clear',
+  },
+  {
+    id: 'call-waiter',
+    pose: 'SAY "HANDS"',
+    action: 'Summon Palmo',
+    detail: 'Say "Hands" aloud or pinch the Service Bell to summon Palmo the Hand Monster',
+    icon: 'bell',
+  },
+] as const;
+
+const SPELL_PINCH_STEP: Record<SpellId, { target: string; label: string }> = {
+  ignite: { target: 'PINCH IGNIS RUNE', label: 'Fire Spell' },
+  stir: { target: 'PINCH SWIRL RUNE', label: 'Swirl Spell' },
+  enchant: { target: 'PINCH GLAZE RUNE', label: 'Rune Glaze' },
+};
+
+export interface OrderDirections {
+  patronLine: string;
+  dishName: string;
+  dishSubtitle: string;
+  stepsText: string;
+}
+
+/**
+ * Generates concise, high-readability Order Request Directions exclusively for the
+ * currently ordered dish, using Pinch/Drag cooktop interactions + Voice "Hands".
+ */
+export function buildOrderDirections(snapshot: CookingStateSnapshot): OrderDirections {
+  const order = snapshot.currentOrder;
+  const recipe = getRecipeById(order.desiredRecipeId);
+  const dishName = recipe ? recipe.name : 'Chef Special';
+  const dishSubtitle = recipe ? recipe.description : 'Sky-island cosmic delicacy.';
+  const patronLine = `${order.patronName}  ·  +${order.bonusCrowns} Cr Bonus`;
+
+  if (!recipe) {
+    return {
+      patronLine,
+      dishName,
+      dishSubtitle,
+      stepsText:
+        '1. PINCH: 2–3 Ingredients\n2. PINCH CAULDRON: Brew Dish\n3. SAY "HANDS" or PINCH BELL: Serve',
+    };
+  }
+
+  const dishMatchesOrder = snapshot.readyDish?.recipeId === recipe.id;
+  const lines: string[] = [];
+
+  const ingParts = recipe.required.map((ingId) => {
+    const ing = getIngredientById(ingId);
+    const done = dishMatchesOrder || snapshot.selectedIngredients.includes(ingId);
+    return `${done ? '✓' : '○'} ${ing.shortName} (${INGREDIENT_COOKTOP_HINTS[ingId]})`;
+  });
+  lines.push(`1. PINCH:  ${ingParts.join('  +  ')}`);
+
+  if (recipe.preferredSpell) {
+    const spellDone =
+      dishMatchesOrder || snapshot.activeSpells.includes(recipe.preferredSpell);
+    const spellInfo = SPELL_PINCH_STEP[recipe.preferredSpell];
+    lines.push(
+      `2. ${spellInfo.target}:  ${spellDone ? '✓' : '○'} ${spellInfo.label} (+25 Cr)`,
+    );
+  }
+
+  const brewStepNum = recipe.preferredSpell ? 3 : 2;
+  const serveStepNum = brewStepNum + 1;
+
+  lines.push(
+    `${brewStepNum}. PINCH CAULDRON:  ${dishMatchesOrder ? '✓ Plated!' : '○ Brew Dish'}`,
+  );
+  lines.push(`${serveStepNum}. SAY "HANDS" / BELL:  ○ Summon Palmo`);
+
+  return {
+    patronLine,
+    dishName,
+    dishSubtitle,
+    stepsText: lines.join('\n'),
+  };
+}
+
+/**
+ * Strictly parses a speech transcript for the exact word "Hands" only.
+ * Ignores all other words (including "hand", "hans", "waiter", "service", etc.).
+ */
+export function parseVoiceCommand(transcript: string): 'call_waiter' | null {
+  const normalized = transcript.toLowerCase().replace(/[^a-z0-9\s']/g, ' ').trim();
+  if (!normalized) return null;
+
+  if (/\bhands\b/.test(normalized)) {
+    return 'call_waiter';
+  }
+  return null;
+}
+
+export function matchRecipe(selected: IngredientId[]): RecipeDef | null {
+  if (selected.length < MIN_CAULDRON_INGREDIENTS) return null;
+  const set = new Set(selected);
+
+  // Prefer more specific (3-ingredient or rare) matches first
+  const sorted = [...RECIPES].sort((a, b) => {
+    const rareDiff = Number(Boolean(b.rare)) - Number(Boolean(a.rare));
+    if (rareDiff !== 0) return rareDiff;
+    return b.required.length - a.required.length;
+  });
+
+  for (const recipe of sorted) {
+    if (recipe.required.every((req) => set.has(req))) {
+      return recipe;
+    }
+  }
+  return null;
+}
+
+export class CookingEngine {
+  private selectedIngredients: IngredientId[] = [];
+  private unlockedRare = new Set<IngredientId>();
+  private activeSpells = new Set<SpellId>();
+  private heatLevel: HeatLevel = 'warm';
+  private stirStacks = 0;
+  private readyDish: CraftedDish | null = null;
+  private crowns = 0;
+  private dishesBrewed = 0;
+  private dishesServed = 0;
+  private discoveredRecipes = new Set<string>();
+  private orderIndex = 0;
+  private dishCounter = 0;
+  private lastEventMessage = 'Drag or pinch 2–3 ingredients into the Purple Cauldron Monster.';
+  private recentlyUnlocked: IngredientId[] = [];
+
+  getSnapshot(): CookingStateSnapshot {
+    return {
+      selectedIngredients: [...this.selectedIngredients],
+      unlockedRare: [...this.unlockedRare],
+      activeSpells: [...this.activeSpells],
+      heatLevel: this.heatLevel,
+      stirStacks: this.stirStacks,
+      potency: this.computePotency(),
+      readyDish: this.readyDish ? { ...this.readyDish } : null,
+      crowns: this.crowns,
+      dishesBrewed: this.dishesBrewed,
+      dishesServed: this.dishesServed,
+      discoveredRecipes: [...this.discoveredRecipes],
+      currentOrder: TAVERN_ORDERS[this.orderIndex % TAVERN_ORDERS.length],
+      lastEventMessage: this.lastEventMessage,
+      recentlyUnlocked: [...this.recentlyUnlocked],
+    };
+  }
+
+  isIngredientUnlocked(id: IngredientId): boolean {
+    const def = getIngredientById(id);
+    if (def.rarity === 'base') return true;
+    return this.unlockedRare.has(id);
+  }
+
+  selectIngredient(id: IngredientId): { ok: boolean; reason?: string } {
+    this.recentlyUnlocked = [];
+    if (!this.isIngredientUnlocked(id)) {
+      this.lastEventMessage = `${getIngredientById(id).name} is still locked. Check the Grimoire Guide!`;
+      return { ok: false, reason: 'locked' };
+    }
+    if (this.selectedIngredients.includes(id)) {
+      // Toggle off when re-selected before brewing
+      this.selectedIngredients = this.selectedIngredients.filter((item) => item !== id);
+      this.lastEventMessage = `Removed ${getIngredientById(id).shortName} from the cauldron.`;
+      return { ok: true };
+    }
+    if (this.selectedIngredients.length >= MAX_CAULDRON_INGREDIENTS) {
+      this.lastEventMessage = 'Cauldron holds 3 ingredients. Brew or clear to swap.';
+      return { ok: false, reason: 'full' };
+    }
+    this.selectedIngredients.push(id);
+    this.lastEventMessage = `Fed ${getIngredientById(id).name} to the Cauldron Monster (${this.selectedIngredients.length}/${MAX_CAULDRON_INGREDIENTS}).`;
+    return { ok: true };
+  }
+
+  /**
+   * Idempotent add used when dragging and dropping an ingredient directly into
+   * the Purple Cauldron Monster so dropping never accidentally toggles it back out.
+   */
+  addIngredient(id: IngredientId): { ok: boolean; reason?: 'locked' | 'already_added' | 'full' } {
+    this.recentlyUnlocked = [];
+    if (!this.isIngredientUnlocked(id)) {
+      this.lastEventMessage = `${getIngredientById(id).name} is still locked. Check the Grimoire Guide!`;
+      return { ok: false, reason: 'locked' };
+    }
+    if (this.selectedIngredients.includes(id)) {
+      this.lastEventMessage = `${getIngredientById(id).shortName} is already bubbling inside the Cauldron Monster!`;
+      return { ok: false, reason: 'already_added' };
+    }
+    if (this.selectedIngredients.length >= MAX_CAULDRON_INGREDIENTS) {
+      this.lastEventMessage = 'Cauldron Monster is full (3/3)! Pinch it to brew or clear to swap.';
+      return { ok: false, reason: 'full' };
+    }
+    this.selectedIngredients.push(id);
+    this.lastEventMessage = `Chomp! Fed ${getIngredientById(id).name} to the Cauldron Monster (${this.selectedIngredients.length}/${MAX_CAULDRON_INGREDIENTS}).`;
+    return { ok: true };
+  }
+
+  clearCauldron(): void {
+    this.selectedIngredients = [];
+    this.activeSpells.clear();
+    this.heatLevel = 'warm';
+    this.stirStacks = 0;
+    this.recentlyUnlocked = [];
+    this.lastEventMessage = 'Cauldron emptied. Choose fresh ingredients from the cooktop.';
+  }
+
+  castSpell(spell: SpellId): { ok: boolean; message: string } {
+    this.recentlyUnlocked = [];
+    this.activeSpells.add(spell);
+
+    if (spell === 'ignite') {
+      if (this.heatLevel === 'warm') this.heatLevel = 'simmer';
+      else if (this.heatLevel === 'simmer') this.heatLevel = 'dragonfire';
+      const label = this.heatLevel === 'dragonfire' ? 'Dragonfire' : 'Golden Simmer';
+      this.lastEventMessage = `Ignis Hearth cast! Cauldron flames roar at ${label}.`;
+    } else if (spell === 'stir') {
+      this.stirStacks = Math.min(3, this.stirStacks + 1);
+      this.lastEventMessage = `Arcane Swirl cast! Resonance tier ${this.stirStacks}/3.`;
+    } else if (spell === 'enchant') {
+      this.lastEventMessage = 'Rune Glaze cast! Golden enchantment seals the brew.';
+    }
+    return { ok: true, message: this.lastEventMessage };
+  }
+
+  computePotency(): number {
+    let potency = 100;
+    if (this.heatLevel === 'simmer') potency += 15;
+    if (this.heatLevel === 'dragonfire') potency += 35;
+    potency += this.stirStacks * 18;
+    if (this.activeSpells.has('enchant')) potency += 30;
+    return potency;
+  }
+
+  brew(): { ok: boolean; dish?: CraftedDish; reason?: string } {
+    this.recentlyUnlocked = [];
+    if (this.selectedIngredients.length < MIN_CAULDRON_INGREDIENTS) {
+      this.lastEventMessage = 'Add at least 2 ingredients to the Cauldron Monster before brewing.';
+      return { ok: false, reason: 'not_enough_ingredients' };
+    }
+    if (this.readyDish) {
+      this.lastEventMessage = `Serve "${this.readyDish.name}" first — say "Hands!" to summon Palmo.`;
+      return { ok: false, reason: 'pass_occupied' };
+    }
+
+    const matched = matchRecipe(this.selectedIngredients);
+    const potency = this.computePotency();
+    const spellsUsed = [...this.activeSpells];
+    const usedDrakeWithIgnite =
+      this.selectedIngredients.includes('drake_drumstick') && this.activeSpells.has('ignite');
+
+    let recipeId = 'mystery_stew';
+    let name = "Sky-Island Cosmic Stew";
+    let baseCrowns = 70;
+    let dishColor = '#6b4c9a';
+    let accentColor = '#f7c948';
+    let vessel: CraftedDish['vessel'] = 'bowl';
+    let description = 'A bubbling bespoke concoction humming with floating-island charm.';
+    let isRare = false;
+
+    if (matched) {
+      recipeId = matched.id;
+      name = matched.name;
+      baseCrowns = matched.baseCrowns;
+      dishColor = matched.dishColor;
+      accentColor = matched.accentColor;
+      vessel = matched.vessel;
+      description = matched.description;
+      isRare = Boolean(matched.rare);
+      this.discoveredRecipes.add(matched.id);
+      if (matched.preferredSpell && this.activeSpells.has(matched.preferredSpell)) {
+        baseCrowns += 25;
+      }
+    }
+
+    const crowns = Math.round(baseCrowns * (potency / 100));
+    this.dishCounter += 1;
+    const dish: CraftedDish = {
+      id: `dish-${this.dishCounter}`,
+      recipeId,
+      name,
+      ingredients: [...this.selectedIngredients],
+      spellsUsed,
+      heatLevel: this.heatLevel,
+      potency,
+      crowns,
+      dishColor,
+      accentColor,
+      vessel,
+      description,
+      isRare,
+    };
+
+    this.readyDish = dish;
+    this.dishesBrewed += 1;
+
+    // Reset cauldron state for next brew
+    this.selectedIngredients = [];
+    this.activeSpells.clear();
+    this.heatLevel = 'warm';
+    this.stirStacks = 0;
+
+    // Check rare unlock condition 1: Phoenix Feather Spice
+    if (
+      !this.unlockedRare.has('phoenix_spice') &&
+      (this.dishesBrewed >= 2 || usedDrakeWithIgnite)
+    ) {
+      this.unlockedRare.add('phoenix_spice');
+      this.recentlyUnlocked.push('phoenix_spice');
+    }
+
+    const unlockNotice = this.recentlyUnlocked.length
+      ? ` Rare unlocked: ${getIngredientById(this.recentlyUnlocked[0]).name}!`
+      : '';
+    this.lastEventMessage = `Brewed ${dish.name} (${dish.crowns} Crowns)! Say "Hands!" to summon Palmo.${unlockNotice}`;
+    return { ok: true, dish };
+  }
+
+  serveReadyDish(): { ok: boolean; earnedCrowns: number; matchedOrder: boolean; dish?: CraftedDish } {
+    this.recentlyUnlocked = [];
+    if (!this.readyDish) {
+      this.lastEventMessage = 'The serving pass is empty! Brew a dish first.';
+      return { ok: false, earnedCrowns: 0, matchedOrder: false };
+    }
+
+    const dish = this.readyDish;
+    const order = TAVERN_ORDERS[this.orderIndex % TAVERN_ORDERS.length];
+    const matchedOrder = dish.recipeId === order.desiredRecipeId;
+    const earnedCrowns = dish.crowns + (matchedOrder ? order.bonusCrowns : 0);
+
+    this.crowns += earnedCrowns;
+    this.dishesServed += 1;
+    this.readyDish = null;
+    if (matchedOrder || this.dishesServed % 2 === 0) {
+      this.orderIndex = (this.orderIndex + 1) % TAVERN_ORDERS.length;
+    }
+
+    // Check rare unlock condition 2: Celestial Dewdrop
+    if (
+      !this.unlockedRare.has('celestial_dew') &&
+      (this.dishesServed >= 1 || this.crowns >= 180)
+    ) {
+      this.unlockedRare.add('celestial_dew');
+      this.recentlyUnlocked.push('celestial_dew');
+    }
+
+    const unlockNotice = this.recentlyUnlocked.length
+      ? ` Unlocked rare ingredient: ${getIngredientById(this.recentlyUnlocked[0]).name}!`
+      : '';
+    const orderNote = matchedOrder
+      ? ` ${order.patronName} is delighted (+${order.bonusCrowns} bonus)!`
+      : '';
+    this.lastEventMessage = `Palmo floated ${dish.name} to the terrace for +${earnedCrowns} Crowns!${orderNote}${unlockNotice}`;
+    return { ok: true, earnedCrowns, matchedOrder, dish };
+  }
+}

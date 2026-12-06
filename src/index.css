@@ -1,0 +1,699 @@
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: #191432;
+  color: #f8f4ec;
+  line-height: 1.4;
+  overscroll-behavior: none;
+}
+
+body {
+  background-color: #1d1638;
+  background-image:
+    radial-gradient(circle at 50% 24%, rgba(255, 168, 134, 0.34) 0%, rgba(164, 72, 132, 0.42) 42%, rgba(26, 20, 52, 0.98) 100%);
+}
+
+a {
+  color: #38e8ff;
+  text-decoration: none;
+}
+
+button {
+  cursor: pointer;
+  pointer-events: auto;
+  font-family: inherit;
+}
+
+/* XR Blocks Landing Entry Screen — Astroneer Twilight Floating Island Styling */
+#XRButtonWrapper {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1.4rem;
+  text-align: center;
+  padding: 2rem;
+  pointer-events: none;
+}
+
+#XRButtonWrapper > * {
+  pointer-events: auto;
+}
+
+#XRButtonWrapper h1 {
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 800;
+  font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+  margin: 0;
+  color: #fff5e1;
+  letter-spacing: 0.06em;
+  text-shadow: 0 4px 26px rgba(24, 16, 56, 0.85);
+}
+
+#XRButtonWrapper p {
+  max-width: 580px;
+  margin: 0;
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 1.25rem;
+  color: #f3e8ff;
+  text-shadow: 0 2px 12px rgba(20, 14, 44, 0.85);
+}
+
+.XRButton {
+  background: #4361dc;
+  color: #ffffff;
+  border: 2px solid #38e8ff;
+  cursor: pointer;
+  text-transform: none;
+  border-radius: 14px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 18px 36px;
+  min-width: 260px;
+  transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+  box-shadow: 0 8px 28px rgba(15, 12, 38, 0.65);
+}
+
+.XRButton:hover {
+  background: #5372ee;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(56, 232, 255, 0.25);
+}
+
+.XRButton:active {
+  transform: translateY(0);
+}
+
+/* World-Matched Astroneer Twilight-Indigo HUD Shell (Zero backdrop-filter, >=85% clear 3D center) */
+.hearth-hud {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 18px;
+  box-sizing: border-box;
+}
+
+.hearth-hud.is-hidden,
+.grimoire-backdrop.is-hidden {
+  display: none;
+}
+
+.hud-top-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.hud-crest {
+  pointer-events: auto;
+  background: rgba(22, 18, 46, 0.94);
+  border: 1.5px solid #4d6ef0;
+  border-radius: 12px;
+  padding: 10px 14px;
+  box-shadow: 0 6px 20px rgba(12, 9, 28, 0.55);
+  max-width: 400px;
+}
+
+.hud-crest-stats {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.stat-block {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.stat-kicker {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #8eeeff;
+}
+
+.stat-value {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: #f7c948;
+}
+
+.stat-divider {
+  width: 1px;
+  height: 28px;
+  background: rgba(56, 232, 255, 0.35);
+}
+
+.hud-order-line {
+  margin-top: 6px;
+  font-size: 0.82rem;
+  color: #f4efe8;
+  border-top: 1px solid rgba(56, 232, 255, 0.25);
+  padding-top: 5px;
+}
+
+.hud-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.hud-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(24, 20, 50, 0.94);
+  color: #f8f4ec;
+  border: 1.5px solid #4e69d9;
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(12, 9, 28, 0.48);
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.hud-btn:hover {
+  background: rgba(42, 36, 86, 0.96);
+  border-color: #38e8ff;
+}
+
+.hud-btn-gold {
+  background: #f7c948;
+  color: #191432;
+  border-color: #fff0b3;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+}
+
+.hud-btn-gold:hover {
+  background: #ffd866;
+  color: #130f28;
+}
+
+.hud-btn.is-active {
+  background: #14533e;
+  border-color: #34d399;
+  color: #ecfdf5;
+}
+
+.hud-btn.is-pending {
+  background: #4e3718;
+  border-color: #f7c948;
+  color: #fef3c7;
+}
+
+.hud-btn.is-warning {
+  background: #6b2033;
+  border-color: #f06055;
+  color: #fee2e2;
+}
+
+.hud-btn-icon {
+  padding: 9px 10px;
+}
+
+.hud-icon {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.hud-status-line {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(20, 16, 44, 0.96);
+  border: 2px solid #38e8ff;
+  border-radius: 12px;
+  padding: 9px 18px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #fff8ee;
+  max-width: min(620px, 56vw);
+  text-align: center;
+  line-height: 1.3;
+  box-shadow: 0 6px 22px rgba(10, 8, 28, 0.62);
+  pointer-events: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.hud-status-line.is-updated {
+  background: rgba(34, 24, 72, 0.98);
+  border-color: #f7c948;
+  color: #fef9c3;
+}
+
+/* Unified Collapsible Bottom Kitchen Dock */
+.hud-dock-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  pointer-events: none;
+}
+
+.hud-dock-toggle {
+  pointer-events: auto;
+  background: rgba(24, 20, 50, 0.94);
+  color: #b7d7ff;
+  border: 1.5px solid #4b67d8;
+  border-bottom: none;
+  border-radius: 9px 9px 0 0;
+  padding: 4px 14px;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.hud-dock-toggle:hover {
+  color: #38e8ff;
+  background: rgba(38, 32, 78, 0.96);
+}
+
+.hud-dock {
+  pointer-events: auto;
+  background: rgba(20, 16, 44, 0.95);
+  border: 1.5px solid #4d6ef0;
+  border-radius: 14px;
+  padding: 10px 14px;
+  box-shadow: 0 10px 28px rgba(10, 8, 28, 0.62);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: min(960px, 96vw);
+}
+
+.hud-dock.is-collapsed {
+  display: none;
+}
+
+.dock-section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.dock-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(35, 30, 72, 0.95);
+  color: #f8f4ec;
+  border: 1.5px solid #556cd6;
+  border-radius: 9px;
+  padding: 5px 11px 5px 7px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.12s ease;
+}
+
+.dock-chip:hover:not(:disabled) {
+  border-color: #38e8ff;
+  background: rgba(52, 46, 102, 0.96);
+  transform: translateY(-1px);
+}
+
+.dock-chip.is-selected {
+  background: #3d2478;
+  border-color: #f7c948;
+  color: #fff9db;
+}
+
+.dock-chip.is-rare:not(.is-locked) {
+  border-color: #f7c948;
+}
+
+.dock-chip.is-locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.chip-thumb {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.chip-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.dock-spell-btn,
+.dock-subtle-btn,
+.dock-pan-btn {
+  background: rgba(33, 28, 68, 0.95);
+  color: #e9efff;
+  border: 1px solid #556cd6;
+  border-radius: 8px;
+  padding: 6px 11px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.dock-spell-btn:hover,
+.dock-subtle-btn:hover,
+.dock-pan-btn:hover {
+  border-color: #38e8ff;
+  color: #ffffff;
+}
+
+.dock-spell-btn.is-active {
+  background: #5b2c6f;
+  border-color: #f7c948;
+  color: #fff6d6;
+}
+
+.dock-primary-btn {
+  background: #7c3aed;
+  color: #ffffff;
+  border: 1.5px solid #e9d5ff;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.dock-primary-btn:hover:not(:disabled) {
+  background: #9333ea;
+}
+
+.dock-primary-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.dock-waiter-btn {
+  background: #147a55;
+  color: #ecfdf5;
+  border: 1.5px solid #6ee7b7;
+  border-radius: 8px;
+  padding: 6px 13px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.dock-waiter-btn.is-ready {
+  background: #1aa36f;
+  border-color: #f7c948;
+  color: #ffffff;
+}
+
+.dock-waiter-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dock-pan-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 6px;
+  border-left: 1px solid rgba(56, 232, 255, 0.35);
+}
+
+/* Grimoire Instructions Guide Modal */
+.grimoire-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  background: rgba(12, 10, 28, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  pointer-events: auto;
+}
+
+.grimoire-panel {
+  width: min(760px, 95vw);
+  max-height: 85vh;
+  background: #1b1638;
+  border: 2px solid #38e8ff;
+  border-radius: 16px;
+  box-shadow: 0 22px 54px rgba(8, 6, 24, 0.78);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #f6f2eb;
+}
+
+.grimoire-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 22px;
+  background: #251e4d;
+  border-bottom: 1.5px solid rgba(56, 232, 255, 0.38);
+}
+
+.grimoire-kicker {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #38e8ff;
+}
+
+.grimoire-header h2 {
+  margin: 2px 0 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.45rem;
+  color: #fff4d6;
+}
+
+.grimoire-close {
+  background: #332a6b;
+  color: #f8f4ec;
+  border: 1.5px solid #5d78f0;
+  border-radius: 9px;
+  padding: 7px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.grimoire-close:hover {
+  background: #463a8d;
+  border-color: #38e8ff;
+}
+
+.grimoire-body {
+  padding: 18px 22px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.grimoire-section h3 {
+  margin: 0 0 8px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.05rem;
+  color: #f7c948;
+  border-bottom: 1px solid rgba(56, 232, 255, 0.28);
+  padding-bottom: 4px;
+}
+
+.pantry-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 10px;
+}
+
+.pantry-showcase-card {
+  background: #261f50;
+  border: 1.5px solid rgba(77, 110, 240, 0.55);
+  border-radius: 12px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+}
+
+.pantry-showcase-card.is-server-card {
+  border-color: #34d399;
+  background: #1a3742;
+}
+
+.pantry-showcase-img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.pantry-showcase-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.pantry-showcase-aspect {
+  font-size: 0.68rem;
+  color: #8eeeff;
+}
+
+.grimoire-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.92rem;
+  color: #e4e9ff;
+}
+
+.grimoire-lead {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  color: #e7ebff;
+  line-height: 1.42;
+}
+
+.gesture-schematic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 10px;
+}
+
+.gesture-card {
+  background: #251e4c;
+  border: 1.5px solid rgba(77, 110, 240, 0.55);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.gesture-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gesture-svg {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  color: #f7c948;
+  background: rgba(16, 12, 38, 0.7);
+  border: 1px solid rgba(56, 232, 255, 0.45);
+  border-radius: 8px;
+  padding: 3px;
+}
+
+.gesture-pose {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #f7c948;
+  letter-spacing: 0.04em;
+}
+
+.gesture-action {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.gesture-detail {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  color: #cbd5f5;
+  line-height: 1.35;
+}
+
+.spell-grid,
+.rare-grid,
+.recipe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 10px;
+}
+
+.spell-card,
+.rare-card,
+.recipe-card {
+  background: #251e4c;
+  border: 1px solid rgba(85, 108, 214, 0.5);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.84rem;
+}
+
+.spell-card p,
+.rare-note,
+.rare-hint,
+.recipe-req {
+  margin: 5px 0 0;
+  color: #cdd7f8;
+  line-height: 1.38;
+}
+
+.rare-card.is-unlocked {
+  border-color: #f7c948;
+  background: #332761;
+}
+
+.rare-head,
+.recipe-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.rare-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #f7c948;
+}
+
+.recipe-card.is-discovered {
+  border-color: #34d399;
+}
+
+@media (max-width: 960px) {
+  .hud-status-line {
+    display: none;
+  }
+}
